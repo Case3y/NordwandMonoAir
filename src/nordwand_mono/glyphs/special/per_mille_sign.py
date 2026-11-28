@@ -17,6 +17,9 @@ class PerMilleSignGlyph(PercentMarkGlyph):
     gap = 0.03  # Between the two bottom zeros, relative to the body width
     # Thinner zeros, so three of them keep open counters in one cell
     zero_stroke_ratio = 0.7
+    counter_stroke_ratio = 0.7
+    stroke_ratio = 0.76
+    max_slash_to_ring_ratio = 1.55
 
     def draw(self, pen, dc):
         rec = RecordingPen()

@@ -2,7 +2,7 @@
 
 Nordwand Mono Air is a programming font fork of Nordwand Mono. It opens up the spacing, builds selected OpenType variants into the font, and redraws several glyphs used in code.
 
-![Nordwand Mono Air technical specimen with a TypeScript sample](assets/samples/air-technical-document.png)
+![Nordwand Mono Air Retina technical specimen with a TypeScript sample](assets/samples/air-technical-document.png)
 
 ## What Air changes
 
@@ -10,7 +10,7 @@ Nordwand Mono Air is a programming font fork of Nordwand Mono. It opens up the s
 - Builds the selected forms of `l`, `r`, and `m` into the default character map. The supplied preset disables `calt` and `liga`.
 - Starts italics from the same upright glyph designs and applies the font's italic slant.
 - Extends the shoulder of `r` and raises the fork of `y` to show more of its tail.
-- Redraws the curly braces, gives the comma and semicolon square heads with angled tails, and opens up the percent sign with wider, thinner rings.
+- Redraws the curly braces, gives the comma and semicolon square heads with angled tails, and gives the percent sign heavier rings with a lighter slash.
 
 ![Nordwand Mono Air glyph changes and default character variants](assets/samples/air-glyph-changes.png)
 
