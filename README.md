@@ -1,3 +1,56 @@
+# Nordwand Mono Air
+
+Nordwand Mono Air is a programming font fork of Nordwand Mono. It opens up the spacing, builds selected OpenType variants into the font, and redraws several glyphs used in code.
+
+![Nordwand Mono Air technical specimen with a TypeScript sample](assets/samples/air-technical-document.png)
+
+## What Air changes
+
+- Uses a 340-unit drawing width in a 600-unit monospaced cell.
+- Builds the selected forms of `l`, `r`, and `m` into the default character map. The supplied preset disables `calt` and `liga`.
+- Starts italics from the same upright glyph designs and applies the font's italic slant.
+- Extends the shoulder of `r` and raises the fork of `y` to show more of its tail.
+- Redraws the curly braces, gives the comma and semicolon square heads with angled tails, and opens up the percent sign with wider, thinner rings.
+
+![Nordwand Mono Air glyph changes and default character variants](assets/samples/air-glyph-changes.png)
+
+## Build Air
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root.
+
+```sh
+uv sync
+uv run python build_scripts/build_fixed_variant.py --config build_scripts/fixed-variant.yml
+```
+
+The supplied preset builds TTF, OTF, WOFF, WOFF2, and Nerd Fonts. For a quick Regular and Italic TTF build, set `formats: [ttf]` and `nerd_font: false` in [fixed-variant.yml](build_scripts/fixed-variant.yml), and add `weights: [400]` under `font`.
+
+Each format goes in its own folder under `custom-fonts/NordwandMonoAir/`. Install the TTF or OTF styles you need and select **Nordwand Mono Air** in your editor or terminal.
+
+Nerd Font builds require [FontForge](https://fontforge.org/) and download the patcher on the first run. **Nordwand Mono Air NF** goes under `nerd-font/` in the selected desktop formats, or as TTF for web-only builds. Each icon occupies one cell.
+
+## Configure a build
+
+Edit [build_scripts/fixed-variant.yml](build_scripts/fixed-variant.yml) or copy it to another YAML file and pass that path with `--config`. Font parameters omitted from `font` inherit the [upstream defaults](src/nordwand_mono/config.py).
+
+| Setting | What it controls |
+| --- | --- |
+| `font.family_name`, `font.font_revision` | Installed family name and font version. Give experimental builds distinct family names to install them side by side. |
+| `font.weights` | Omit for all default weights, list weights such as `[400, 450, 700]`, or use a mapping to override strokes per weight. Each weight builds an upright and italic style. |
+| `italic_from_upright` | `true` uses upright designs as the basis for the italic. `false` uses Nordwand's italic-specific glyphs where available. |
+| `hinting` | `true` enables TrueType autohinting, `false` skips it, and `null` follows the generator. Pass `--hint` or `--no-hint` to override the YAML for one build. |
+| `formats`, `nerd_font` | Ordinary output formats and whether to generate the Nerd Font family. |
+
+### OpenType defaults
+
+Use the `features` mapping to choose what is built into the font. The supplied preset selects `cv03: 2` for `l`, `cv06: 2` for `r`, and `cv12: 1` for `m`. Those choices take effect without editor settings.
+
+Use `0` to disable a feature. For `cvXX`, a positive number selects an alternate, such as `cv19: 1` for the alternate `3`. For other supported substitution features, `1` makes the feature apply by default, such as `ss02: 1` for arrow ligatures. See the [character variants](doc/alternative_characters.md) and [stylistic sets](doc/stylistic_sets.md) for available choices.
+
+---
+
+## Original Nordwand Mono README
+
 ![Nordwand Mono](assets/banner.png)
 
 Nordwand Mono is a compact neo-grotesk monospaced typeface designed for programming. Every glyph is drawn procedurally in Python, so the metrics and stroke weights can be adjusted to produce custom builds.
