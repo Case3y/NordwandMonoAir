@@ -6,7 +6,6 @@ import argparse
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.path import Path
-import pathops
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.misc.transform import Transform
@@ -21,8 +20,8 @@ from nordwand_mono.glyphs import (
 )
 from nordwand_mono.generate_font import (
     discover_glyphs,
+    glyph_outline,
     select_style_glyphs,
-    italicize_path,
 )
 
 
@@ -469,15 +468,9 @@ def visualize_text(
                 i += 1
                 continue
 
-        raw_path = pathops.Path()
-        glyph.draw(pathops.PathPen(raw_path), dc=dc)
-        simplified = pathops.simplify(
-            raw_path, clockwise=False, keep_starting_points=True
-        )
-        if italic and glyph.italic_skew:
-            simplified = italicize_path(
-                simplified, fc.window_width * glyph.number_characters
-            )
+        # Use the same outline as the build so previews match the fonts,
+        # including each glyph's italic fit reference.
+        simplified = glyph_outline(glyph, dc, italic)
 
         rec = RecordingPen()
         simplified.draw(rec)

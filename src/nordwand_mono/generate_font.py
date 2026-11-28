@@ -119,8 +119,32 @@ def glyph_outline(glyph, dc, italic):
     """Simplified (and italicized) outline of `glyph`, shared by OTF and TTF."""
     path = simplify_glyph(glyph, dc=dc)
     if italic and glyph.italic_skew:
-        path = italicize_path(path, fc.window_width * glyph.number_characters)
+        path = italicize_path(
+            path,
+            fc.window_width * glyph.number_characters,
+            fit_outline=italic_fit_outline(glyph, dc),
+        )
     return path
+
+
+def italic_fit_outline(glyph, dc):
+    """Outline the italic cell fit should be measured against, if not the glyph.
+
+    A glyph can define `italic_fit_reference()` to return a glyph drawn with
+    the proportions its spacing was designed around. This is for glyphs whose
+    strokes were later thinned, such as the percent sign's slash: the thinner
+    shape shrinks the glyph box, and without a reference the italic fit would
+    rescale the whole glyph, including the rings around the slash. Only the
+    fit is measured from the reference; the outlines themselves still come
+    from `glyph`.
+
+    Returns None for glyphs without a reference, which keeps the default path.
+    """
+    reference = getattr(glyph, "italic_fit_reference", None)
+    if reference is None:
+        return None
+    outline = reference()
+    return None if outline is None else simplify_glyph(outline, dc=dc)
 
 
 def map_path(path, fn):
@@ -146,21 +170,25 @@ def skew_path(path, angle_deg, pivot=0):
     return map_path(path, lambda x, y: (x + (y - pivot) * skew, y))
 
 
-def italicize_path(path, width):
+def italicize_path(path, width, *, fit_outline=None):
     """Slant a path for the italic, keeping it within its `width` wide cells.
 
     Terminals clip what is drawn outside of the cells, so the slanted glyph is
     moved, or compressed if it got wider than the cells, to not overflow more
-    than the upright glyph already did.
+    than the upright glyph already did. `fit_outline` is an optional outline
+    to measure that fit on instead of `path`, see `italic_fit_outline`.
     """
     if path.area == 0:
         return path
-    x0, _, x1, _ = path.bounds
+    x0, _, x1, _ = (path if fit_outline is None else fit_outline).bounds
     lo, hi = min(0, x0), max(width, x1)
 
     # Pivot at the vertical middle of the cell, so glyphs lean out evenly
     path = skew_path(path, fc.italic_angle, pivot=(fc.window_ascent + fc.window_descent) / 2)
-    a, _, b, _ = path.bounds
+    bounds_path = path if fit_outline is None else skew_path(
+        fit_outline, fc.italic_angle, pivot=(fc.window_ascent + fc.window_descent) / 2
+    )
+    a, _, b, _ = bounds_path.bounds
     if b - a > hi - lo:
         f = (hi - lo) / (b - a)
         return map_path(path, lambda x, y: (lo + (x - a) * f, y))
